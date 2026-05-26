@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محاكاة تجربة الاندماج النووي الدقيق</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8; 
+            color: #1e293b; 
+            text-align: center;
+            margin: 0;
+            padding: 10px;
+        }
+        h1 {
+            color: #b91c1c; 
+            margin-bottom: 10px;
+            font-size: 1.8rem;
+        }
+        p {
+            color: #334155; 
+            font-weight: 500;
+            font-size: 1rem;
+            padding: 0 10px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #ffffff; 
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08); 
+            border: 1px solid #cbd5e1;
+        }
+        .canvas-container {
+            width: 100%;
+            position: relative;
+            margin: 15px 0;
+        }
+        canvas {
+            background: #0f172a; 
+            border: 2px solid #94a3b8;
+            border-radius: 10px;
+            display: block;
+            width: 100%; 
+            height: auto; 
+            max-height: 350px;
+        }
+        .controls-box {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 15px;
+            text-align: right;
+        }
+        .slider-group {
+            margin-bottom: 15px;
+        }
+        .slider-group label {
+            display: block;
+            font-weight: bold;
+            color: #1e293b;
+            margin-bottom: 5px;
+        }
+        .slider-group input[type="range"] {
+            width: 100%;
+            accent-color: #0284c7; /* تم تغيير اللون ليتماشى مع الجدار الأزرق */
+            cursor: pointer;
+        }
+        button {
+            background-color: #dc2626; 
+            color: white;
+            border: none;
+            padding: 14px 35px; 
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.1s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 320px;
+            -webkit-tap-highlight-color: transparent;
+            margin: 5px auto;
+        }
+        button:active {
+            transform: scale(0.98);
+        }
+        button:hover {
+            background-color: #b91c1c;
+        }
+        .status-msg {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            text-align: center;
+            background-color: #e2e8f0;
+            color: #1e293b;
+            border: 1px solid #cbd5e1;
+            white-space: pre-line;
+            line-height: 1.5;
+        }
+        .status-error {
+            background-color: #fee2e2 !important;
+            color: #991b1b !important;
+            border: 1px solid #fca5a5 !important;
+        }
+        .status-success {
+            background-color: #dcfce7 !important;
+            color: #166534 !important;
+            border: 1px solid #86efac !important;
+        }
+        .info-panel {
+            margin-top: 20px;
+            background: #f1f5f9; 
+            padding: 15px;
+            border-radius: 8px;
+            border-right: 5px solid #0284c7; /* لون أزرق للحد الجانبي يتناسق مع الحصر الجداري */
+            text-align: right;
+        }
+        .info-panel h3 {
+            color: #0f172a; 
+            margin-top: 5px;
+            font-size: 1.2rem;
+        }
+        
+        .equation {
+            font-size: 1.4rem;
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+            color: #0f172a; 
+            text-align: center;
+            margin: 15px 0;
+            direction: ltr; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            background: #ffffff;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+        }
+        .isotope {
+            display: inline-flex;
+            align-items: center;
+            position: relative;
+            padding-left: 20px;
+        }
+        .nuclear-numbers {
+            display: inline-flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-end;
+            font-size: 11px;
+            line-height: 1.1;
+            position: absolute;
+            left: 0;
+            width: 18px;
+            font-weight: bold; 
+            color: #1e293b;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto; 
+            -webkit-overflow-scrolling: touch;
+        }
+        .results table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            background: #ffffff;
+            min-width: 500px; 
+        }
+        .results th, .results td {
+            border: 1px solid #cbd5e1;
+            padding: 10px;
+            text-align: center;
+            color: #0f172a;
+            font-size: 0.95rem;
+        }
+        .results th {
+            background-color: #e2e8f0; 
+            color: #0284c7; 
+            font-weight: bold;
+        }
+        
+        .credits {
+            margin-top: 25px;
+            padding: 15px;
+            background: #e2e8f0;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            color: #0284c7;
+            border: 2px dashed #0284c7;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        #flashOverlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: white;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.1s ease-out;
+            z-index: 5;
+            border-radius: 10px;
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 1.4rem; }
+            p { font-size: 0.9rem; }
+            .equation { font-size: 1.1rem; }
+            .info-panel h3 { font-size: 1.1rem; }
+            .credits { font-size: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>محاكاة تفاعل الاندماج النووي الحراري النظيري ($D-T$)</h1>
+    <p>اضبط معايير الحرارة والضغط التجريبية لتخطي حاجز التنافر الكولومي وإحداث الالتحام النووي داخل جدار الحصر.</p>
+    
+    <div class="controls-box">
+        <div class="slider-group">
+            <label id="tempLabel">درجة الحرارة الحالية: 50 مليون م°</label>
+            <input type="range" id="tempSlider" min="50" max="250" value="50" step="5">
+            <small style="color: #0284c7; font-weight: bold;">(الحد الأدنى المطلوب علمياً: &ge; 150 مليون م°)</small>
+        </div>
+
+        <div class="slider-group">
+            <label id="pressLabel">الضغط المغناطيسي الحالي: 0.5 atm</label>
+            <input type="range" id="pressSlider" min="5" max="40" value="5" step="1">
+            <small style="color: #0284c7; font-weight: bold;">(الحد الأدنى المطلوب علمياً: &ge; 2.5 atm)</small>
+        </div>
+    </div>
+
+    <button id="fuseBtn">إحداث تصادم واندماج نووي</button>
+    
+    <div class="status-msg" id="statusMessage">المفاعل في وضع الاستعداد. اضغط على الزر لإجراء فحص عتبة حصر البلازما.</div>
+
+    <div class="canvas-container" id="canvasContainer">
+        <div id="flashOverlay"></div>
+        <canvas id="fusionCanvas"></canvas>
+    </div>
+    
+    <div class="info-panel">
+        <h3>معادلة تفاعل الاندماج النووي ($D-T$):</h3>
+        <div class="equation" id="equationText"></div>
+        
+        <h3>الحسابات الفيزيائية الدقيقة للكتلة والطاقة المنطلقة:</h3>
+        <div class="results table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>الكمية الفيزيائية</th>
+                        <th>القيمة والحسابات الدقيقة للمفاعل</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>كتلة أنوية المتفاعلات الإجمالية ($\Sigma m_{in}$)</td>
+                        <td id="massReactants">-</td>
+                    </tr>
+                    <tr>
+                        <td>كتلة النواتج والجسيمات الحرة الإجمالية ($\Sigma m_{out}$)</td>
+                        <td id="massProducts">-</td>
+                    </tr>
+                    <tr>
+                        <td>النقص الكتلي المتحول لطاقة ($\Delta m$)</td>
+                        <td id="massDefect" style="color: #ea580c; font-weight: bold;">-</td>
+                    </tr>
+                    <tr>
+                        <td>الطاقة الناتجة بوحدة MeV</td>
+                        <td id="energyMeV" style="color: #16a34a; font-weight: bold;">-</td>
+                    </tr>
+                    <tr>
+                        <td>الطاقة الناتجة بوحدة الجول (J)</td>
+                        <td id="energyJoules" style="color: #2563eb; font-weight: bold; direction: ltr;">-</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="credits">
+            👨‍🏫 عمل الأستاذ: أنور البلوشي | 📱 هاتف: 92818606
+        </div>
+    </div>
+</div>
+
+<script>
+    const canvas = document.getElementById('fusionCanvas');
+    const ctx = canvas.getContext('2d');
+    const container = document.getElementById('canvasContainer');
+    const flashOverlay = document.getElementById('flashOverlay');
+    
+    const tempSlider = document.getElementById('tempSlider');
+    const pressSlider = document.getElementById('pressSlider');
+    const tempLabel = document.getElementById('tempLabel');
+    const pressLabel = document.getElementById('pressLabel');
+    const fuseBtn = document.getElementById('fuseBtn');
+    const statusMessage = document.getElementById('statusMessage');
+
+    let audioCtx = null;
+    function initAudio() {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+    }
+
+    function playSliderSound() {
+        initAudio();
+        if(!audioCtx) return;
+        let osc = audioCtx.createOscillator();
+        let gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(300 + (parseInt(tempSlider.value) * 1.5), audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.04);
+    }
+
+    function playSuccessSound() {
+        initAudio();
+        if(!audioCtx) return;
+        let osc1 = audioCtx.createOscillator();
+        let gain1 = audioCtx.createGain();
+        osc1.type = 'sawtooth';
+        osc1.frequency.setValueAtTime(90, audioCtx.currentTime);
+        osc1.frequency.linearRampToValueAtTime(650, audioCtx.currentTime + 0.5);
+        gain1.gain.setValueAtTime(0.35, audioCtx.currentTime);
+        gain1.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.8);
+        osc1.connect(gain1);
+        gain1.connect(audioCtx.destination);
+        osc1.start(); osc1.stop(audioCtx.currentTime + 0.8);
+
+        let osc2 = audioCtx.createOscillator();
+        let gain2 = audioCtx.createGain();
+        osc2.type = 'sine';
+        osc2.frequency.setValueAtTime(800, audioCtx.currentTime);
+        osc2.frequency.exponentialRampToValueAtTime(1500, audioCtx.currentTime + 0.4);
+        gain2.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        gain2.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.5);
+        osc2.connect(gain2);
+        gain2.connect(audioCtx.destination);
+        osc2.start(); osc2.stop(audioCtx.currentTime + 0.5);
+    }
+
+    function playFailSound() {
+        initAudio();
+        if(!audioCtx) return;
+        let osc = audioCtx.createOscillator();
+        let gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(160, audioCtx.currentTime);
+        osc.frequency.linearRampToValueAtTime(50, audioCtx.currentTime + 0.6);
+        gain.gain.setValueAtTime(0.4, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.6);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.6);
+    }
+
+    function resizeCanvas() {
+        canvas.width = container.clientWidth;
+        canvas.height = 300; 
+        updateRadius();
+    }
+
+    const masses = {
+        H2: 2.014102, 
+        H3: 3.016049, 
+        He4: 4.002602, 
+        n: 1.008665   
+    };
+
+    const CRITICAL_TEMPERATURE = 150; 
+    const CRITICAL_PRESSURE = 25;     
+
+    let speedMultiplier = 0.5; 
+    let confinementRadius = 110; 
+    let state = 'plasma'; 
+    let fusionTimer = 0;
+    let particles = [];
+    let sparks = [];
+
+    function updateRadius() {
+        let val = parseInt(pressSlider.value);
+        let maxRadius = Math.min(canvas.width, canvas.height) * 0.45;
+        confinementRadius = maxRadius - (val * (maxRadius * 0.012));
+    }
+
+    function createIsotopeHTML(A, Z, symbol) {
+        return `<span class="isotope"><span class="nuclear-numbers"><span class="mass-number">${A}</span><span class="atomic-number">${Z}</span></span>${symbol}</span>`;
+    }
+
+    function calculatePhysics() {
+        const totalReactants = masses.H2 + masses.H3;
+        const totalProducts = masses.He4 + masses.n;
+        const massDefect = totalReactants - totalProducts;
+        const energyMeV = massDefect * 931.5;
+        const energyJ = energyMeV * 1.60218e-13;
+
+        document.getElementById('equationText').innerHTML = `${createIsotopeHTML(2,1,'H')} + ${createIsotopeHTML(3,1,'H')} &rarr; ${createIsotopeHTML(4,2,'He')} + ${createIsotopeHTML(1,0,'n')} + E`;
+        document.getElementById('massReactants').innerHTML = `<strong>${totalReactants.toFixed(6)} u</strong> <br><small style="color:#475569;">(${masses.H2} [²H] + ${masses.H3} [³H])</small>`;
+        document.getElementById('massProducts').innerHTML = `<strong>${totalProducts.toFixed(6)} u</strong> <br><small style="color:#475569;">(${masses.He4} [⁴He] + ${masses.n} [n])</small>`;
+        document.getElementById('massDefect').innerText = `${massDefect.toFixed(6)} u`;
+        document.getElementById('energyMeV').innerText = `${energyMeV.toFixed(2)} MeV`;
+        document.getElementById('energyJoules').innerText = `${energyJ.toExponential(4)} J`;
+    }
+
+    function createNucleus(type, x, y) {
+        return {
+            type: type, x: x, y: y,
+            vx: (Math.random() - 0.5) * 4,
+            vy: (Math.random() - 0.5) * 4
+        };
+    }
+
+    function initPlasma() {
+        particles = []; sparks = []; state = 'plasma';
+        for (let i = 0; i < 4; i++) {
+            particles.push(createNucleus('deuterium', canvas.width/2 + (Math.random()-0.5)*60, canvas.height/2 + (Math.random()-0.5)*60));
+            particles.push(createNucleus('tritium', canvas.width/2 + (Math.random()-0.5)*60, canvas.height/2 + (Math.random()-0.5)*60));
+        }
+    }
+
+    function drawNucleusStructure(p) {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        if (state === 'plasma') {
+            ctx.translate((Math.random()-0.5)*speedMultiplier*0.8, (Math.random()-0.5)*speedMultiplier*0.8);
+        }
+
+        if (p.type === 'deuterium') {
+            drawSubParticle(-4, 0, '#dc2626', 'p');
+            drawSubParticle(4, 0, '#ea580c', 'n');
+        } else if (p.type === 'tritium') {
+            drawSubParticle(0, -4, '#dc2626', 'p');
+            drawSubParticle(-5, 4, '#ea580c', 'n');
+            drawSubParticle(5, 4, '#ea580c', 'n');
+        } else if (p.type === 'helium') {
+            drawSubParticle(-5, -4, '#dc2626', 'p');
+            drawSubParticle(5, -4, '#dc2626', 'p');
+            drawSubParticle(-4, 5, '#ea580c', 'n');
+            drawSubParticle(4, 5, '#ea580c', 'n');
+        } else if (p.type === 'neutron') {
+            drawSubParticle(0, 0, '#16a34a', 'n');
+        }
+        ctx.restore();
+    }
+
+    function drawSubParticle(cx, cy, color, label) {
+        ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI*2); ctx.fillStyle = color; ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 9px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(label, cx, cy);
+    }
+
+    function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        // رسم جدار الحصر الكهرومغناطيسي السميك والواضح باللون الأزرق
+        ctx.beginPath();
+        ctx.arc(canvas.width/2, canvas.height/2, confinementRadius, 0, Math.PI*2);
+        ctx.strokeStyle = '#0284c7'; // لون أزرق حاوي واضح
+        ctx.lineWidth = 8;          // جدار سميك
+        ctx.shadowBlur = 15;        // توهج مغناطيسي للجدار
+        ctx.shadowColor = '#00d2ff';
+        ctx.stroke();
+        ctx.shadowBlur = 0;         // إلغاء تأثير التوهج عن بقية العناصر
+
+        const centerX = canvas.width / 2;
+        const centerY = canvas.height / 2;
+
+        if (state === 'plasma') {
+            particles.forEach(p => {
+                p.x += p.vx * speedMultiplier;
+                p.y += p.vy * speedMultiplier;
+
+                let dist = Math.sqrt((p.x - centerX)**2 + (p.y - centerY)**2);
+                // ارتداد الأنوية من الحدود الداخلية للجدار الأزرق السميك
+                if (dist > confinementRadius - 16) {
+                    let nx = (p.x - centerX) / dist;
+                    let ny = (p.y - centerY) / dist;
+                    let dot = p.vx * nx + p.vy * ny;
+                    p.vx -= 2 * dot * nx;
+                    p.vy -= 2 * dot * ny;
+                    p.x = centerX + nx * (confinementRadius - 18);
+                    p.y = centerY + ny * (confinementRadius - 18);
+                }
+                drawNucleusStructure(p);
+            });
+        } 
+        else if (state === 'fusing') {
+            let allAtCenter = true;
+            particles.forEach(p => {
+                p.x += (centerX - p.x) * 0.15;
+                p.y += (centerY - p.y) * 0.15;
+                if (Math.abs(centerX - p.x) > 2 || Math.abs(centerY - p.y) > 2) allAtCenter = false;
+                drawNucleusStructure(p);
+            });
+
+            if (allAtCenter) {
+                state = 'post-fusion';
+                flashOverlay.style.opacity = '1';
+                setTimeout(() => flashOverlay.style.opacity = '0', 120);
+                playSuccessSound();
+
+                particles = [
+                    createNucleus('helium', centerX, centerY),
+                    createNucleus('neutron', centerX, centerY)
+                ];
+                particles[0].vx = -3; particles[0].vy = 1;
+                particles[1].vx = 6;  particles[1].vy = -2;
+
+                for (let i = 0; i < 25; i++) {
+                    let angle = Math.random() * Math.PI * 2;
+                    let spd = 3 + Math.random() * 4;
+                    sparks.push({ x: centerX, y: centerY, vx: Math.cos(angle) * spd, vy: Math.sin(angle) * spd, alpha: 1 });
+                }
+            }
+        } 
+        else if (state === 'post-fusion') {
+            particles.forEach(p => { p.x += p.vx; p.y += p.vy; drawNucleusStructure(p); });
+            sparks.forEach((sp, index) => {
+                sp.x += sp.vx; sp.y += sp.vy; sp.alpha -= 0.02;
+                ctx.beginPath(); ctx.arc(sp.x, sp.y, 3, 0, Math.PI*2);
+                ctx.fillStyle = `rgba(249, 115, 22, ${sp.alpha})`; ctx.fill();
+                if (sp.alpha <= 0) sparks.splice(index, 1);
+            });
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '11px Arial';
+            ctx.fillText("⁴He (الهيليوم)", particles[0].x - 40, particles[0].y - 20);
+            ctx.fillText("n (نيوترون حر)", particles[1].x + 40, particles[1].y - 15);
+
+            fusionTimer++;
+            if (fusionTimer > 200) {
+                fusionTimer = 0;
+                initPlasma();
+                statusMessage.className = "status-msg";
+                statusMessage.innerText = "أعيد ملء الغرفة بالبلازما الطافية في غلاف الحصر. اضبط المؤشرات للاختبار مجدداً.";
+            }
+        }
+        requestAnimationFrame(animate);
+    }
+
+    tempSlider.addEventListener('input', () => {
+        let val = parseInt(tempSlider.value);
+        speedMultiplier = val / 100; 
+        tempLabel.innerText = `درجة الحرارة الحالية: ${val} مليون م°`;
+        playSliderSound();
+    });
+
+    pressSlider.addEventListener('input', () => {
+        let val = parseInt(pressSlider.value);
+        updateRadius();
+        pressLabel.innerText = `الضغط المغناطيسي الحالي: ${(val/10).toFixed(1)} atm`;
+        playSliderSound();
+    });
+
+    const handleFuseEvent = (e) => {
+        if(e) e.preventDefault();
+        initAudio(); 
+        if (state !== 'plasma') return;
+
+        const currentTemp = parseInt(tempSlider.value);
+        const currentPress = parseInt(pressSlider.value);
+
+        if (currentTemp < CRITICAL_TEMPERATURE || currentPress < CRITICAL_PRESSURE) {
+            playFailSound();
+            statusMessage.className = "status-msg status-error";
+            statusMessage.innerText = `❌ تفاعل فاشل: لم يتم تخطي عتبة كولومب! 
+            الحرارة الحالية أو الضغط دون النطاق الحرج الحركي لدمج البروتونات الموجبة.`;
+        } else {
+            state = 'fusing';
+            statusMessage.className = "status-msg status-success";
+            statusMessage.innerText = `✅ اندماج نووي ناجح! 
+            تخطت البلازما حاجز التنافر الكهربائي الساكن بفعل الحصر والسرعة الفائقة لتبدأ قوى الترابط القوية بالعمل كلياً.`;
+        }
+    };
+
+    fuseBtn.addEventListener('click', handleFuseEvent);
+    fuseBtn.addEventListener('touchstart', handleFuseEvent, {passive: false});
+
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+    calculatePhysics();
+    initPlasma();
+    animate();
+</script>
+
+</body>
+</html>
